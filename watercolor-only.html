@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watercolor — petals layer only</title>
+  <!-- The watercolor layer on its own: no poster layers, no blend mode. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+    .layer--petals { display: block; width: 100vw; height: 100svh; }
+  </style>
+</head>
+<body>
+  <canvas class="layer--petals" aria-label="Watercolor petals, paint with the cursor"></canvas>
+  <script src="watercolor.js?v=10"></script>
+</body>
+</html>
