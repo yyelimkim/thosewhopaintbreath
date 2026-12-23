@@ -80,8 +80,8 @@ html, body { height: 100%; background: var(--paper); }
    centred (much smaller than covering the page). Outside it Lighten leaves the page untouched. */
 .layer--photo {
   mix-blend-mode: lighten;
-  opacity: 1;
-  filter: url(#bloom-tint) saturate(0.55) contrast(1.1);   /* pale blue, muted (no neon) */
+  opacity: 0.85;
+  filter: url(#bloom-tint) saturate(0.8);   /* whites capped to pale blue; subtle */
   inset: 0 auto auto 50%;
   width: auto;
   height: 120svh;                  /* slightly larger than the hero, centred on it */
