@@ -140,7 +140,7 @@ html, body { height: 100%; background: var(--paper); }
 .layer--textbloom {
   height: 100svh;
   bottom: auto;
-  mix-blend-mode: lighten;
+  mix-blend-mode: soft-light;       /* texture without the bleached-white highlights of Lighten */
   pointer-events: none;
   /* mask canvas = the 1440×786 frame plus 200 units each side, scaled like the words (--u) */
   -webkit-mask: url("assets/words-mask.svg?v=2") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
@@ -149,5 +149,5 @@ html, body { height: 100%; background: var(--paper); }
 .layer--textbloom .layer--photo {
   mix-blend-mode: normal;
   opacity: 1;
-  filter: url(#bloom-tint) contrast(1.35) brightness(1.08);
+  filter: url(#bloom-tint) brightness(0.82) contrast(1.6);   /* highlights pulled down, texture kept */
 }
