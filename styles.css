@@ -3,8 +3,8 @@
    word layout from Figma "Desktop - 1" (1440 × 786). */
 
 :root {
-  --ink: #292929;          /* sharp words (Photoshop Blue v1 › layout4 copy) */
-  --ink-blur: #001337;     /* blurred words: navy, alpha boosted in #layer-blur */
+  --ink: #0d1b38;          /* sharp words: navy; under the Lighten bloom they read slate-blue like the Photoshop composite */
+  --ink-blur: #0a2a78;     /* blurred words: saturated blue, alpha boosted in #layer-blur */
   --paper: #fff;           /* frame fill */
   /* Desktop 1 is a 1440 × 786 frame, fitted inside the first screen (by width or height,
      whichever is tighter) so all the words show in the hero. One design px = --u. */
@@ -28,7 +28,9 @@ html, body { height: 100%; background: var(--paper); }
   height: 200svh;
   overflow: hidden;
   isolation: isolate;       /* blend modes resolve inside the poster only */
-  background: var(--paper);
+  /* Below the hero the background fades into this solid: the background's paper blue after
+     the colour match (#bg-match), so the transition is seamless. */
+  background: #77add9;
 }
 
 .layer,
@@ -52,7 +54,13 @@ html, body { height: 100%; background: var(--paper); }
 .words--sharp { fill: var(--ink); }
 
 /* Live background, colour-matched to the Photoshop background (see #bg-match). */
-.layer--flower { filter: url(#bg-match); }
+.layer--flower {
+  filter: url(#bg-match);
+  height: 100svh;                  /* the hero only, at its own crop (not stretched over the page) */
+  bottom: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
 
 /* Paper texture (Photoshop Blue v1): Normal 50%, no blur. The cleaned texture re-toned to
    the Photoshop layer's levels (p5 241 / median 247 / p95 252). */
@@ -68,7 +76,20 @@ html, body { height: 100%; background: var(--paper); }
 .layer--petals { mix-blend-mode: lighten; }
 
 /* Petals photo (Figma 89:1715), Lighten. Unrotated landscape original, cover-fit. */
-.layer--photo { mix-blend-mode: lighten; object-position: 50% 20%; opacity: 0.6; }   /* shifted up, softer than Photoshop's 100% */
+/* Lighten bloom: portrait, rotated 90° as in the poster file, fitted to the hero's height and
+   centred (much smaller than covering the page). Outside it Lighten leaves the page untouched. */
+.layer--photo {
+  mix-blend-mode: lighten;
+  opacity: 0.6;                    /* softer than Photoshop's 100% */
+  inset: 0 auto auto 50%;
+  width: auto;
+  height: 100svh;
+  transform: translateX(-50%);
+  object-fit: contain;
+  /* feathered edges so the photo's light border doesn't read as a rectangle */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+}
 
 /* the live watercolor on the site: neutral bloom values blended onto the poster */
 .layer--petals[data-blend="soft-light"] { mix-blend-mode: soft-light; }
