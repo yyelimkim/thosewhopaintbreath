@@ -121,12 +121,14 @@ html, body { height: 100%; background: var(--paper); }
   white-space: nowrap;
 }
 
-/* Photoshop vector layer: Normal 65%, covering the hero. */
-.layer--frost {
+/* Frost on the screen edges: haze + grain, masked to a thin rim that fades inward. */
+.layer--edgefrost {
+  width: 100%;
   height: 100svh;
   bottom: auto;
-  object-fit: cover;
-  object-position: 50% 40%;
-  opacity: 0.65;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, #000, transparent 4.5%, transparent 95.5%, #000),
+                      linear-gradient(to bottom, #000, transparent 7%, transparent 93%, #000);
+          mask-image: linear-gradient(to right, #000, transparent 4.5%, transparent 95.5%, #000),
+                      linear-gradient(to bottom, #000, transparent 7%, transparent 93%, #000);
 }
