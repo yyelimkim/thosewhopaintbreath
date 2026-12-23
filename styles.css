@@ -144,8 +144,8 @@ html, body { height: 100%; background: var(--paper); }
   opacity: 0.8;
   pointer-events: none;
   /* mask canvas = the 1440×786 frame plus 200 units each side, scaled like the words (--u) */
-  -webkit-mask: url("assets/words-mask.svg?v=8") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
-          mask: url("assets/words-mask.svg?v=8") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
+  -webkit-mask: url("assets/words-mask.svg?v=9") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
+          mask: url("assets/words-mask.svg?v=9") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
 }
 .layer--textbloom .layer--photo {
   mix-blend-mode: normal;
@@ -156,10 +156,10 @@ html, body { height: 100%; background: var(--paper); }
 /* "Breath" gets the "Who" ink texture too, a little softer. */
 .layer--textbloom-breath {
   opacity: 0.6;
-  -webkit-mask-image: url("assets/breath-mask.svg?v=4");
-          mask-image: url("assets/breath-mask.svg?v=4");
+  -webkit-mask-image: url("assets/breath-mask.svg?v=5");
+          mask-image: url("assets/breath-mask.svg?v=5");
 }
 .layer--textbloom-breath .layer--photo {
   /* the bloom's position plus the offset from "Who" to "Breath" */
-  transform: translate(calc(-50% + var(--u) * 165), calc(-10svh + var(--u) * 352));
+  transform: translate(calc(-50% + var(--u) * 183), calc(-10svh + var(--u) * 358));
 }
