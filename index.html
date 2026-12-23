@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Those Who Paint Breath</title>
-  <link rel="stylesheet" href="styles.css?v=38">
+  <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
   <main class="poster">
@@ -86,6 +86,11 @@
     <!-- The same bloom again, masked to the letters (assets/words-mask.svg = the word outlines at their
          hero positions), so the lightened texture is extra strong on the text. -->
     <div class="layer layer--textbloom" aria-hidden="true">
+      <img class="layer layer--photo" src="assets/bloom-blue-rot180.png" alt="">
+    </div>
+    <!-- The same ink texture as on "Who", repeated softly on "Breath": the bloom shifted so its
+         dark-ink area lands on that word, masked to "Breath" only. -->
+    <div class="layer layer--textbloom layer--textbloom-breath" aria-hidden="true">
       <img class="layer layer--photo" src="assets/bloom-blue-rot180.png" alt="">
     </div>
 

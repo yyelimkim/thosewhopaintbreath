@@ -80,8 +80,8 @@ html, body { height: 100%; background: var(--paper); }
    centred (much smaller than covering the page). Outside it Lighten leaves the page untouched. */
 .layer--photo {
   mix-blend-mode: lighten;
-  opacity: 0.9;
-  filter: url(#bloom-tint);        /* whites capped to pale blue */
+  opacity: 1;
+  filter: url(#bloom-tint) contrast(1.2);   /* whites capped to pale blue, more contrast */
   inset: 0 auto auto 50%;
   width: auto;
   height: 120svh;                  /* slightly larger than the hero, centred on it */
@@ -141,6 +141,7 @@ html, body { height: 100%; background: var(--paper); }
   height: 100svh;
   bottom: auto;
   mix-blend-mode: soft-light;       /* texture without the bleached-white highlights of Lighten */
+  opacity: 0.8;
   pointer-events: none;
   /* mask canvas = the 1440×786 frame plus 200 units each side, scaled like the words (--u) */
   -webkit-mask: url("assets/words-mask.svg?v=2") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
@@ -149,5 +150,16 @@ html, body { height: 100%; background: var(--paper); }
 .layer--textbloom .layer--photo {
   mix-blend-mode: normal;
   opacity: 1;
-  filter: url(#bloom-tint) brightness(0.82) contrast(1.6);   /* highlights pulled down, texture kept */
+  filter: url(#bloom-tint) brightness(0.86) contrast(1.3);   /* highlights pulled down, texture kept */
+}
+
+/* "Breath" gets the "Who" ink texture too, a little softer. */
+.layer--textbloom-breath {
+  opacity: 0.6;
+  -webkit-mask-image: url("assets/breath-mask.svg");
+          mask-image: url("assets/breath-mask.svg");
+}
+.layer--textbloom-breath .layer--photo {
+  /* the bloom's position plus the offset from "Who" to "Breath" */
+  transform: translate(calc(-50% + var(--u) * 470), calc(-10svh + var(--u) * 330));
 }
