@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Those Who Paint Breath</title>
-  <link rel="preload" href="assets/flower.jpg" as="image">
   <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
@@ -27,8 +26,10 @@
       </defs>
     </svg>
 
-    <!-- 1. flower bg -->
-    <img class="layer layer--flower" src="assets/flower.jpg" alt="">
+    <!-- 1. background: live Shadow Studio photogram (3dShadows scenes/thosewhopaintbreath-bg.json),
+         slow sway. data-crop = visible part of the studio output (x y w h, 0–1). Built from
+         ~/Projects/3dShadows: npx vite build --config vite.embed.config.ts -->
+    <canvas class="layer layer--flower" data-shadow-bg data-crop="0.07 0 0.93 0.82" aria-hidden="true"></canvas>
 
     <!-- 2. "those who paint blur": grey copy, layer blur -->
     <svg class="words words--blur" viewBox="0 0 1440 1024" preserveAspectRatio="xMinYMin meet" aria-hidden="true">
@@ -54,6 +55,7 @@
          (watercolor.js). P shows the settings panel. -->
     <canvas class="layer layer--petals" data-panel="hidden" data-blend="soft-light" aria-hidden="true"></canvas>
   </main>
+  <script type="module" src="shadow-bg.js?v=1"></script>
   <script src="grid.js?v=2"></script>
   <script src="watercolor.js?v=15"></script>
 </body>
