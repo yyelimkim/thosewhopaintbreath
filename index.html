@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Those Who Paint Breath</title>
   <link rel="preload" href="assets/flower.jpg" as="image">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <main class="poster">
@@ -45,7 +45,10 @@
     <!-- 4. tracing paper: 51% (baked into the PNG with Figma's mono/exposure/contrast) + background blur -->
     <div class="layer layer--paper" aria-hidden="true"></div>
 
-    <!-- 5. petals layer — live watercolor droplets (no pigment, blend Soft Light) that follow the cursor
+    <!-- 5. petals photo (Figma 89:1715), 100%, blend mode Lighten, covers the frame -->
+    <img class="layer layer--photo" src="assets/petals.jpg" alt="">
+
+    <!-- 6. live watercolor droplets (no pigment, blend Soft Light) that follow the cursor
          (watercolor.js). P shows the settings panel. -->
     <canvas class="layer layer--petals" data-panel="hidden" data-blend="soft-light" aria-hidden="true"></canvas>
   </main>
