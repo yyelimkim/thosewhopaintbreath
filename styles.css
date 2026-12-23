@@ -121,14 +121,33 @@ html, body { height: 100%; background: var(--paper); }
   white-space: nowrap;
 }
 
-/* Frost on the screen edges: haze + grain, masked to a thin rim that fades inward. */
+/* Frost on the window edges (fixed while scrolling): haze + grain, masked to a thin rim. */
 .layer--edgefrost {
+  position: fixed;                 /* on the window's edges all the way down the page */
+  inset: 0;
   width: 100%;
-  height: 100svh;
-  bottom: auto;
+  height: 100%;
+  z-index: 5;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to right, #000, transparent 4.5%, transparent 95.5%, #000),
                       linear-gradient(to bottom, #000, transparent 7%, transparent 93%, #000);
           mask-image: linear-gradient(to right, #000, transparent 4.5%, transparent 95.5%, #000),
                       linear-gradient(to bottom, #000, transparent 7%, transparent 93%, #000);
+}
+
+/* Extra-strong bloom texture on the text only: a second bloom, masked to the word outlines.
+   The mask is top-centred like the words (xMidYMin meet). */
+.layer--textbloom {
+  height: 100svh;
+  bottom: auto;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+  /* mask canvas = the 1440×786 frame plus 200 units each side, scaled like the words (--u) */
+  -webkit-mask: url("assets/words-mask.svg?v=2") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
+          mask: url("assets/words-mask.svg?v=2") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
+}
+.layer--textbloom .layer--photo {
+  mix-blend-mode: normal;
+  opacity: 1;
+  filter: url(#bloom-tint) contrast(1.35) brightness(1.08);
 }
