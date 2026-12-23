@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Those Who Paint Breath</title>
-  <link rel="stylesheet" href="styles.css?v=60">
+  <link rel="stylesheet" href="styles.css?v=62">
 </head>
 <body>
   <main class="poster">
@@ -37,7 +37,7 @@
         </filter>
         <filter id="layer-blur" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
           <!-- Poster: only a small soft haze at the letter edges, same slate as the text. -->
-          <feGaussianBlur stdDeviation="10"/>
+          <feGaussianBlur stdDeviation="8"/>
           <feComponentTransfer><feFuncA type="linear" slope="0.75"/></feComponentTransfer>
         </filter>
         <!-- The text's look in the poster (Lighten bloom over the words): soft watercolor mottling

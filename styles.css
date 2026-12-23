@@ -51,7 +51,7 @@ html, body { height: 100%; background: var(--paper); }
   overflow: visible;               /* viewBox = the frame; xMidYMin meet centres it, top-anchored */
 }
 .words--blur  { fill: var(--ink-blur); }
-.words--sharp { fill: var(--ink); filter: url(#text-grain); }
+.words--sharp { fill: var(--ink); filter: url(#text-grain) blur(0.6px); }   /* the slightest soft edge */
 
 /* Live background, colour-matched to the Photoshop background (see #bg-match). */
 .layer--flower {
