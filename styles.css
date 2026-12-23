@@ -30,7 +30,7 @@ html, body { height: 100%; background: var(--paper); }
   isolation: isolate;       /* blend modes resolve inside the poster only */
   /* Below the hero the background fades into this solid: the background's paper blue after
      the colour match (#bg-match), so the transition is seamless. */
-  background: #6998bf;   /* #77add9 × 0.88, matching the darkened background */
+  background: #77add9;
 }
 
 .layer,
@@ -55,7 +55,7 @@ html, body { height: 100%; background: var(--paper); }
 
 /* Live background, colour-matched to the Photoshop background (see #bg-match). */
 .layer--flower {
-  filter: url(#bg-match) brightness(0.88);   /* a touch deeper overall */
+  filter: url(#bg-match);
   height: 100svh;                  /* the hero only, at its own crop (not stretched over the page) */
   bottom: auto;
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
@@ -69,7 +69,7 @@ html, body { height: 100%; background: var(--paper); }
   position: absolute;
   inset: 0;
   background: url("assets/paper-blue.jpg") center / cover no-repeat;
-  opacity: 0.2;                    /* Photoshop 50%; eased so the page is less white */
+  opacity: 0.3;                    /* Photoshop 50%; eased so the page is less white */
 }
 
 /* Petals photo, rotated 90° in the file, Lighten blend over everything below. */
@@ -80,7 +80,7 @@ html, body { height: 100%; background: var(--paper); }
    centred (much smaller than covering the page). Outside it Lighten leaves the page untouched. */
 .layer--photo {
   mix-blend-mode: lighten;
-  opacity: 0.7;
+  opacity: 0.85;
   filter: url(#bloom-tint) saturate(0.8);   /* whites capped to pale blue; subtle */
   inset: 0 auto auto 50%;
   width: auto;
