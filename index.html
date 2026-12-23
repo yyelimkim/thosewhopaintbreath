@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Those Who Paint Breath</title>
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
   <main class="poster">
@@ -39,12 +39,8 @@
          ~/Projects/3dShadows: npx vite build --config vite.embed.config.ts -->
     <canvas class="layer layer--flower" data-shadow-bg data-crop="0.14 0.06 0.79 0.7" data-sway="2.5" data-grain="0" aria-hidden="true"></canvas>
 
-    <!-- Layer stack and colours from Photoshop "Finals Sketch" › Blue v1 (bottom → top):
-         flowerbackground · paper texture 50% · layout4 (blurred words) · layout4 copy (sharp words)
-         · watercolorbloom (Lighten 100%). -->
-
-    <!-- 2. paper texture: Normal 50%, re-toned to the Photoshop paper (assets/paper-blue.jpg) -->
-    <div class="layer layer--paper" aria-hidden="true"></div>
+    <!-- Colours from Photoshop "Finals Sketch" › Blue v1; stack order as in the Figma poster:
+         background · blurred words · sharp words · paper 50% · watercolorbloom (Lighten). -->
 
     <!-- 3. blurred words (layout4), all four -->
     <svg class="words words--blur" viewBox="0 0 1440 786" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
@@ -57,6 +53,10 @@
     <svg class="words words--sharp" viewBox="0 0 1440 786" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
       <use href="#w-those"/><use href="#w-who"/><use href="#w-paint"/><use href="#w-breath"/>
     </svg>
+
+    <!-- paper texture: Normal 50%, re-toned to the Photoshop paper (assets/paper-blue.jpg). Back in
+         the Figma position, above the words, so they read through the paper as before. -->
+    <div class="layer layer--paper" aria-hidden="true"></div>
 
     <!-- 5. watercolorbloom: Lighten 100%. The full-quality petals photo recoloured with the blue-ink
          ramp of the Photoshop layer (assets/bloom-blue.png). -->

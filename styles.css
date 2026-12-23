@@ -23,8 +23,9 @@ html, body { height: 100%; background: var(--paper); }
 .poster {
   position: relative;
   width: 100%;
-  /* One screen: the whole Desktop 1 frame fits inside it (see --u). */
-  height: 100svh;
+  /* Two screens tall so the page scrolls. The whole Desktop 1 frame still fits in the first
+     screen (the hero, see --u and .words); the layers carry on below it. */
+  height: 200svh;
   overflow: hidden;
   isolation: isolate;       /* blend modes resolve inside the poster only */
   background: var(--paper);
@@ -44,6 +45,7 @@ html, body { height: 100%; background: var(--paper); }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .words {
+  height: 100svh;                  /* the hero: the frame is fitted into the first screen */
   overflow: visible;               /* viewBox = the frame; xMidYMin meet centres it, top-anchored */
 }
 .words--blur  { fill: var(--ink-blur); }
@@ -66,7 +68,7 @@ html, body { height: 100%; background: var(--paper); }
 .layer--petals { mix-blend-mode: lighten; }
 
 /* Petals photo (Figma 89:1715), Lighten. Unrotated landscape original, cover-fit. */
-.layer--photo { mix-blend-mode: lighten; object-position: 50% 50%; }   /* Photoshop: Lighten 100% */
+.layer--photo { mix-blend-mode: lighten; object-position: 50% 20%; opacity: 0.6; }   /* shifted up, softer than Photoshop's 100% */
 
 /* the live watercolor on the site: neutral bloom values blended onto the poster */
 .layer--petals[data-blend="soft-light"] { mix-blend-mode: soft-light; }
