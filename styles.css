@@ -69,7 +69,7 @@ html, body { height: 100%; background: var(--paper); }
   position: absolute;
   inset: 0;
   background: url("assets/paper-blue.jpg") center / cover no-repeat;
-  opacity: 0.5;
+  opacity: 0.3;                    /* Photoshop 50%; eased so the page is less white */
 }
 
 /* Petals photo, rotated 90° in the file, Lighten blend over everything below. */
@@ -80,7 +80,8 @@ html, body { height: 100%; background: var(--paper); }
    centred (much smaller than covering the page). Outside it Lighten leaves the page untouched. */
 .layer--photo {
   mix-blend-mode: lighten;
-  opacity: 0.6;                    /* softer than Photoshop's 100% */
+  opacity: 0.9;
+  filter: url(#bloom-tint);        /* whites capped to pale blue */
   inset: 0 auto auto 50%;
   width: auto;
   height: 120svh;                  /* slightly larger than the hero, centred on it */

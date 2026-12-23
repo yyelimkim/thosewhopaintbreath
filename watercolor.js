@@ -62,8 +62,8 @@
     ['capillary',     'Rim pull (capillary)',     7,      0,    20,   0.1],
     ['damping',       'Flow damping',             0.841,   0.8,  0.995,0.001],
     ['spread',        'Water spread',             0.24,   0,    0.5,  0.01],
-    ['evaporate',     'Drying (keep / frame)',    0.972,  0.97, 0.9995,0.0005],
-    ['evaporateConst','Drying (constant)',        0.0022, 0,    0.01, 0.0001],
+    ['evaporate',     'Drying (keep / frame)',    0.962,  0.94, 0.9995,0.0005],
+    ['evaporateConst','Drying (constant)',        0.0034, 0,    0.01, 0.0001],
     ['Pigment'],
     ['bleed',         'Bleed while wet',          0.6,    0,    0.6,  0.01],
     ['granulation',   'Granulation',              0.57,      0,    1.5,  0.01],
@@ -72,8 +72,8 @@
     ['swirlScale',    'Swirl size (smaller = bigger eddies)', 2.4, 0.3, 10, 0.1],
     ['swirlSpeed',    'Swirl evolution',          0.525,  0,    0.6,  0.005],
     ['ambient',       'Ambient wetness',          0.34,   0,    1,    0.01],
-    ['fade',          'Fade (all)',               0.0023, 0,    0.01, 0.0001],
-    ['edgeFade',      'Fade at soft edges',       0.0115,  0,    0.03, 0.0005],
+    ['fade',          'Fade (all)',               0.0038, 0,    0.01, 0.0001],
+    ['edgeFade',      'Fade at soft edges',       0.017,   0,    0.03, 0.0005],
   ];
   const STORE = 'thosewhopaintbreath.droplets';
   const DEFAULTS = Object.fromEntries(SCHEMA.filter(r => r.length > 1).map(r => [r[0], r[2]]));
