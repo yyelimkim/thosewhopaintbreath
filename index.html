@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Those Who Paint Breath</title>
-  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
   <main class="poster">
@@ -27,17 +27,21 @@
         <filter id="bg-match" color-interpolation-filters="sRGB">
           <feColorMatrix type="matrix" values="0.904 0 0 0 0.1545  0 0.922 0 0 0.0929  0 0 0.581 0 0.3475  0 0 0 1 0"/>
         </filter>
-        <filter id="layer-blur" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-          <feGaussianBlur stdDeviation="18"/>
-          <feComponentTransfer><feFuncA type="linear" slope="1.5"/></feComponentTransfer>
+        <filter id="layer-blur" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+          <!-- Poster: only a small soft haze at the letter edges, same slate as the text. -->
+          <feGaussianBlur stdDeviation="3.5"/>
+          <feComponentTransfer><feFuncA type="linear" slope="0.8"/></feComponentTransfer>
         </filter>
-        <!-- Lighten-bloom look on the sharp words: pale speckle grain over a light slate ink, as the
-             Photoshop watercolorbloom (Lighten 100%) does to the text in Blue v1. -->
+        <!-- The text's look in the poster (Lighten bloom over the words): soft watercolor mottling
+             inside the letters plus sparse bright specks. -->
         <filter id="text-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/>
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.80  0 0 0 0 0.86  0 0 0 0 0.92  0 0 0 1.8 -0.8" result="speck"/>
-          <feComposite in="speck" in2="SourceGraphic" operator="in" result="s"/>
-          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/></feMerge>
+          <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="4" result="m"/>
+          <feColorMatrix in="m" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.73  0 0 0 0 0.82  1.6 0 0 0 -0.62" result="mottle"/>
+          <feComposite in="mottle" in2="SourceGraphic" operator="in" result="mottleIn"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves="1" seed="11" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.92  0 0 0 0 0.95  0 0 0 0 0.98  0 0 0 12 -8.6" result="speck"/>
+          <feComposite in="speck" in2="SourceGraphic" operator="in" result="speckIn"/>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="mottleIn"/><feMergeNode in="speckIn"/></feMerge>
         </filter>
       </defs>
     </svg>
