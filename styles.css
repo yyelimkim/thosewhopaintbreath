@@ -1,13 +1,14 @@
 /* Those Who Paint Breath
    Layer stack and blend modes from the Figma poster (Notefolio › Frame 41),
-   word layout from Figma "Desktop - 1" (1440 × 1024). */
+   word layout from Figma "Desktop - 1" (1440 × 786). */
 
 :root {
   --ink: #2d2d2d;          /* sharp words */
   --ink-blur: #6d6d6d;     /* blurred words */
   --paper: #fff;           /* frame fill */
-  /* Desktop 1 is a 1440-wide frame: one design px = 1/1440 of the viewport width. */
-  --u: calc(100vw / 1440);
+  /* Desktop 1 is a 1440 × 786 frame, fitted inside the first screen (by width or height,
+     whichever is tighter) so all the words show in the hero. One design px = --u. */
+  --u: min(100vw / 1440, 100svh / 786);
   /* Layout grid from Figma "Desktop - 1": columns ×8, stretch, margin 30, gutter 10, #FF0000 @ 10% */
   --grid-columns: 8;
   --grid-margin: calc(var(--u) * 30);
@@ -22,9 +23,8 @@ html, body { height: 100%; background: var(--paper); }
 .poster {
   position: relative;
   width: 100%;
-  /* The whole 1440 × 1024 Desktop 1 frame (350px type, words end at y≈1004), scaled to
-     the window width; at least one screen tall. */
-  height: max(100svh, calc(var(--u) * 1024));
+  /* One screen: the whole Desktop 1 frame fits inside it (see --u). */
+  height: 100svh;
   overflow: hidden;
   isolation: isolate;       /* blend modes resolve inside the poster only */
   background: var(--paper);
@@ -44,26 +44,24 @@ html, body { height: 100%; background: var(--paper); }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 .words {
-  inset: 0 auto auto 0;            /* pinned top-left like the Figma frame */
-  height: calc(var(--u) * 1024);
-  overflow: visible;
+  overflow: visible;               /* viewBox = the frame; xMidYMin meet centres it, top-anchored */
 }
 .words--blur  { fill: var(--ink-blur); }
 .words--sharp { fill: var(--ink); }
 
 /* Tracing paper: image fill at 51% with Figma filters saturation −100, exposure +27,
    contrast +27. Figma background blur 15.1 → CSS 7.55px on 502.7px type, rescaled
-   to the 350px desktop type ≈ 5.26 design px. The blur sits on the parent so the
+   to the 320px desktop type ≈ 4.81 design px. The blur sits on the parent so the
    fill's opacity doesn't fade the blur itself. */
 .layer--paper {
-  -webkit-backdrop-filter: blur(calc(var(--u) * 5.26));
-          backdrop-filter: blur(calc(var(--u) * 5.26));
+  -webkit-backdrop-filter: blur(calc(var(--u) * 4.81));
+          backdrop-filter: blur(calc(var(--u) * 4.81));
 }
 .layer--paper::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("assets/tracing-paper.jpg") center / cover no-repeat;
+  background: url("assets/tracing-paper-clean.jpg") center / cover no-repeat;   /* dark fibres removed */
   filter: grayscale(1) brightness(1.27) contrast(1.27);
   opacity: 0.51;
 }
@@ -72,7 +70,7 @@ html, body { height: 100%; background: var(--paper); }
 .layer--petals { mix-blend-mode: lighten; }
 
 /* Petals photo (Figma 89:1715), Lighten. Unrotated landscape original, cover-fit. */
-.layer--photo { mix-blend-mode: lighten; object-position: 50% 50%; }
+.layer--photo { mix-blend-mode: lighten; object-position: 50% 50%; opacity: 0.8; }   /* lightens a little less than Figma's 100% */
 
 /* the live watercolor on the site: neutral bloom values blended onto the poster */
 .layer--petals[data-blend="soft-light"] { mix-blend-mode: soft-light; }
@@ -81,7 +79,9 @@ html, body { height: 100%; background: var(--paper); }
 /* Layout grid overlay — on top of every layer, toggle with G. */
 .grid {
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 50%;             /* over the fitted Desktop 1 frame, centred */
+  width: calc(var(--u) * 1440);
+  transform: translateX(-50%);
   z-index: 10;
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), 1fr);
