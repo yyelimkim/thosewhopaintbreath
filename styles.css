@@ -76,7 +76,7 @@ html, body { height: 100%; background: var(--paper); }
 .layer--petals { mix-blend-mode: lighten; }
 
 /* Petals photo (Figma 89:1715), Lighten. Unrotated landscape original, cover-fit. */
-/* Lighten bloom: portrait, rotated 90° as in the poster file, fitted to the hero's height and
+/* Lighten bloom: the photo rotated 180° (landscape), fitted to the hero's height and
    centred (much smaller than covering the page). Outside it Lighten leaves the page untouched. */
 .layer--photo {
   mix-blend-mode: lighten;
