@@ -22,9 +22,9 @@ html, body { height: 100%; background: var(--paper); }
 .poster {
   position: relative;
   width: 100%;
-  /* One screen tall; the words end at y≈705 of the 1440-wide frame, so never
-     shrink below that (plus 15px) on short windows. */
-  height: max(100svh, calc(var(--u) * 720));
+  /* The whole 1440 × 1024 Desktop 1 frame (350px type, words end at y≈1004), scaled to
+     the window width; at least one screen tall. */
+  height: max(100svh, calc(var(--u) * 1024));
   overflow: hidden;
   isolation: isolate;       /* blend modes resolve inside the poster only */
   background: var(--paper);
@@ -53,11 +53,11 @@ html, body { height: 100%; background: var(--paper); }
 
 /* Tracing paper: image fill at 51% with Figma filters saturation −100, exposure +27,
    contrast +27. Figma background blur 15.1 → CSS 7.55px on 502.7px type, rescaled
-   to the 254.84px desktop type ≈ 3.83 design px. The blur sits on the parent so the
+   to the 350px desktop type ≈ 5.26 design px. The blur sits on the parent so the
    fill's opacity doesn't fade the blur itself. */
 .layer--paper {
-  -webkit-backdrop-filter: blur(calc(var(--u) * 3.83));
-          backdrop-filter: blur(calc(var(--u) * 3.83));
+  -webkit-backdrop-filter: blur(calc(var(--u) * 5.26));
+          backdrop-filter: blur(calc(var(--u) * 5.26));
 }
 .layer--paper::before {
   content: "";

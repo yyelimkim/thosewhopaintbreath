@@ -11506,13 +11506,14 @@ function dc(e, t = {}) {
 	}
 	let { root: i, base: a, midStem: o, head: s, rng: c } = uc(e, n), l = new Ct();
 	l.name = `${e.id}.model`, i.scale.setScalar(1 / r * n.scale), l.add(i);
-	let u = c.next() * Math.PI * 2, d = c.next() * Math.PI * 2, f = e.sway.amplitude, p = e.sway.speed, m = -n.stemLean;
+	let u = c.next() * Math.PI * 2, d = c.next() * Math.PI * 2, f = e.sway.speed, p = -n.stemLean;
 	return l.userData.pivots = {
 		base: a,
 		midStem: o,
 		head: s
-	}, l.userData.options = n, l.userData.tick = (e) => {
-		a.rotation.z = m + f * Math.sin(p * e + u), a.rotation.x = f * .6 * Math.sin(p * .77 * e + d), o.rotation.z = f * .5 * Math.sin(p * e + u - .6), o.rotation.x = f * .3 * Math.sin(p * .77 * e + d - .6), s.rotation.z = f * .4 * Math.sin(p * 1.3 * e + d), s.rotation.x = f * .3 * Math.sin(p * 1.1 * e + u);
+	}, l.userData.options = n, l.userData.tick = (t) => {
+		let n = e.sway.amplitude * (l.userData.swayGain ?? 1);
+		a.rotation.z = p + n * Math.sin(f * t + u), a.rotation.x = n * .6 * Math.sin(f * .77 * t + d), o.rotation.z = n * .5 * Math.sin(f * t + u - .6), o.rotation.x = n * .3 * Math.sin(f * .77 * t + d - .6), s.rotation.z = n * .4 * Math.sin(f * 1.3 * t + d), s.rotation.x = n * .3 * Math.sin(f * 1.1 * t + u);
 	}, l;
 }
 //#endregion
@@ -13214,18 +13215,22 @@ function rl(e, t = Qc) {
 		1.45
 	]), l = t.sway ?? !0, d = new jt(), f = new Zc(d);
 	f.load(t.flowers ?? []);
-	let p = $c[t.canvas?.aspect ?? "16:10"] ?? 1.6, m = p >= 1 ? Math.min(tl, 2.7 / p) : tl, h = t.canvas?.outputWidth ?? 1600, g = new Jc(n);
-	g.setCanvas({
+	let p = Number(e.dataset.sway ?? 1) || 1;
+	d.traverse((e) => {
+		e.userData.tick && (e.userData.swayGain = p);
+	});
+	let m = $c[t.canvas?.aspect ?? "16:10"] ?? 1.6, h = m >= 1 ? Math.min(tl, 2.7 / m) : tl, g = t.canvas?.outputWidth ?? 1600, _ = new Jc(n);
+	_.setCanvas({
 		center: el.clone(),
-		width: m * p,
-		height: m
-	}, new H(h, Math.round(h / p)));
-	let _ = (e.dataset.crop ?? "0 0 1 1").split(/[\s,]+/).map(Number), [v, y, b, x] = _.length === 4 && _.every(Number.isFinite) ? _ : [
+		width: h * m,
+		height: h
+	}, new H(g, Math.round(g / m)));
+	let v = (e.dataset.crop ?? "0 0 1 1").split(/[\s,]+/).map(Number), [y, b, x, S] = v.length === 4 && v.every(Number.isFinite) ? v : [
 		0,
 		0,
 		1,
 		1
-	], S = new Dr({
+	], C = new Dr({
 		uniforms: {
 			tOut: { value: null },
 			uvOffset: { value: new H() },
@@ -13235,44 +13240,44 @@ function rl(e, t = Qc) {
 		fragmentShader: "uniform sampler2D tOut; uniform vec2 uvOffset, uvScale; varying vec2 vUv;\n      void main(){ gl_FragColor = texture2D(tOut, uvOffset + vUv * uvScale); }",
 		depthTest: !1,
 		depthWrite: !1
-	}), C = new jt(), w = new Xn(new vr(2, 2), S);
-	w.frustumCulled = !1, C.add(w);
-	let T = new ti(), E = null, D = null;
-	function k() {
+	}), w = new jt(), T = new Xn(new vr(2, 2), C);
+	T.frustumCulled = !1, w.add(T);
+	let E = new ti(), D = null, k = null;
+	function A() {
 		let t = Math.max(1, e.clientWidth), r = Math.max(1, e.clientHeight);
 		n.setSize(t, r, !1);
-		let a = p, s = b * a / x, c = t / r, l = b, d = x;
-		c > s ? d = b * a / c : l = x * c / a;
-		let f = v + (b - l) / 2, m = y + (x - d) / 2;
-		S.uniforms.uvOffset.value.set(f, 1 - m - d), S.uniforms.uvScale.value.set(l, d);
+		let a = m, s = x * a / S, c = t / r, l = x, d = S;
+		c > s ? d = x * a / c : l = S * c / a;
+		let f = y + (x - l) / 2, p = b + (S - d) / 2;
+		C.uniforms.uvOffset.value.set(f, 1 - p - d), C.uniforms.uvScale.value.set(l, d);
 		let h = t * n.getPixelRatio() / l, g = h / a, _ = Math.min(1, nl / Math.max(h, g));
-		if (h = Math.round(h * _), g = Math.round(g * _), !E || E.width !== h || E.height !== g) {
-			E?.dispose(), D?.dispose();
+		if (h = Math.round(h * _), g = Math.round(g * _), !D || D.width !== h || D.height !== g) {
+			D?.dispose(), k?.dispose();
 			let e = {
 				minFilter: i,
 				magFilter: i,
 				depthBuffer: !1
 			};
-			E = new qe(h, g, {
+			D = new qe(h, g, {
 				...e,
 				type: o
-			}), D = new qe(h, g, {
+			}), k = new qe(h, g, {
 				...e,
 				type: u
-			}), S.uniforms.tOut.value = E.texture;
+			}), C.uniforms.tOut.value = D.texture;
 		}
 	}
-	let A = 0;
+	let j = 0;
 	window.addEventListener("resize", () => {
-		clearTimeout(A), A = window.setTimeout(k, 120);
-	}), k();
-	let j = new di(), M = 0, ee = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		clearTimeout(j), j = window.setTimeout(A, 120);
+	}), A();
+	let M = new di(), ee = 0, N = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	return n.setAnimationLoop((e) => {
-		j.update(e), M += Math.min(j.getDelta(), .1), l && !ee && f.tick(M), g.update(d, c, s, M, E, D), n.setRenderTarget(null), n.clear(), n.render(C, T);
+		M.update(e), ee += Math.min(M.getDelta(), .1), l && !N && f.tick(ee), _.update(d, c, s, ee, D, k), n.setRenderTarget(null), n.clear(), n.render(w, E);
 	}), {
 		renderer: n,
 		scene: d,
-		pipeline: g,
+		pipeline: _,
 		set: f
 	};
 }
