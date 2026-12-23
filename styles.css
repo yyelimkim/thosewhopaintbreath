@@ -85,7 +85,7 @@ html, body { height: 100%; background: var(--paper); }
   inset: 0 auto auto 50%;
   width: auto;
   height: 120svh;                  /* slightly larger than the hero, centred on it */
-  transform: translate(-50%, -10svh);
+  transform: translate(calc(-50% - var(--u) * 100), -10svh);   /* shifted left with the words */
   object-fit: contain;
   /* feathered edges so the photo's light border doesn't read as a rectangle */
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
@@ -161,5 +161,5 @@ html, body { height: 100%; background: var(--paper); }
 }
 .layer--textbloom-breath .layer--photo {
   /* the bloom's position plus the offset from "Who" to "Breath" */
-  transform: translate(calc(-50% + var(--u) * 265), calc(-10svh + var(--u) * 352));
+  transform: translate(calc(-50% + var(--u) * 165), calc(-10svh + var(--u) * 352));
 }
