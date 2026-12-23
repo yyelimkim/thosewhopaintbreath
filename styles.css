@@ -3,8 +3,8 @@
    word layout from Figma "Desktop - 1" (1440 × 786). */
 
 :root {
-  --ink: #292929;          /* sharp words: Photoshop layout4 copy, no filters */
-  --ink-blur: #001337;     /* blurred words: saturated blue, alpha boosted in #layer-blur */
+  --ink: #5d6e86;          /* sharp words: light slate, as the text reads in the Photoshop composite */
+  --ink-blur: #4a6fb5;     /* blurred words: saturated blue, alpha boosted in #layer-blur */
   --paper: #fff;           /* frame fill */
   /* Desktop 1 is a 1440 × 786 frame, fitted inside the first screen (by width or height,
      whichever is tighter) so all the words show in the hero. One design px = --u. */
@@ -51,7 +51,7 @@ html, body { height: 100%; background: var(--paper); }
   overflow: visible;               /* viewBox = the frame; xMidYMin meet centres it, top-anchored */
 }
 .words--blur  { fill: var(--ink-blur); }
-.words--sharp { fill: var(--ink); }
+.words--sharp { fill: var(--ink); filter: url(#text-grain); }
 
 /* Live background, colour-matched to the Photoshop background (see #bg-match). */
 .layer--flower {

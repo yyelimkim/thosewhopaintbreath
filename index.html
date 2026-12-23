@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Those Who Paint Breath</title>
-  <link rel="stylesheet" href="styles.css?v=25">
+  <link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
   <main class="poster">
@@ -27,9 +27,17 @@
         <filter id="bg-match" color-interpolation-filters="sRGB">
           <feColorMatrix type="matrix" values="0.904 0 0 0 0.1545  0 0.922 0 0 0.0929  0 0 0.581 0 0.3475  0 0 0 1 0"/>
         </filter>
-        <filter id="layer-blur" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
-          <feGaussianBlur stdDeviation="107"/>
-          <feComponentTransfer><feFuncA type="linear" slope="1.7"/></feComponentTransfer>
+        <filter id="layer-blur" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+          <feGaussianBlur stdDeviation="18"/>
+          <feComponentTransfer><feFuncA type="linear" slope="1.5"/></feComponentTransfer>
+        </filter>
+        <!-- Lighten-bloom look on the sharp words: pale speckle grain over a light slate ink, as the
+             Photoshop watercolorbloom (Lighten 100%) does to the text in Blue v1. -->
+        <filter id="text-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.80  0 0 0 0 0.86  0 0 0 0 0.92  0 0 0 1.8 -0.8" result="speck"/>
+          <feComposite in="speck" in2="SourceGraphic" operator="in" result="s"/>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/></feMerge>
         </filter>
       </defs>
     </svg>
@@ -37,7 +45,7 @@
     <!-- 1. background: live Shadow Studio photogram (3dShadows scenes/thosewhopaintbreath-bg.json),
          slow sway. data-crop = visible part of the studio output (x y w h, 0–1). Built from
          ~/Projects/3dShadows: npx vite build --config vite.embed.config.ts -->
-    <canvas class="layer layer--flower" data-shadow-bg data-crop="0.07 0 0.93 0.82" data-sway="2.5" data-grain="0" aria-hidden="true"></canvas>
+    <canvas class="layer layer--flower" data-shadow-bg data-crop="0.05 0.03 0.81 0.71" data-sway="2.5" data-grain="0" aria-hidden="true"></canvas>
 
     <!-- Layer stack and colours from Photoshop "Finals Sketch" › Blue v1 (bottom → top):
          flowerbackground · paper texture 50% · layout4 (blurred words) · layout4 copy (sharp words)
