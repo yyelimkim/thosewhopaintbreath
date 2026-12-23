@@ -1,6 +1,8 @@
 // Watercolor layer: replaces the poster's top layer (the petals photo, blend Lighten)
 // with a live wet-paper painting. Nothing from the photo is drawn: the sheet starts
-// blank in the photo's paper tone and the cursor paints with the photo's pigments.
+// blank in the photo's paper tone, already damp. The cursor is not a brush: it sheds
+// drops of colour that land just behind it, bloom outward on the wet sheet and are
+// carried a little along the direction the cursor was moving.
 // It never fully settles: a slow swirl keeps the paint drifting and thin edges fade.
 //
 // State (all RGBA16F, ping-ponged):
@@ -22,7 +24,9 @@
   const OCHRE   = [185, 165, 147];
   const density = c => c.map((v, i) => -Math.log(v / PAPER[i]));
 
-  const fallback = () => { canvas.style.background = `rgb(${PAPER})`; };
+  // data-blend="multiply": paint only, blank paper = white, so the poster shows through untouched
+  const OVERLAY = canvas.dataset.blend === 'multiply';
+  const fallback = () => { if (!OVERLAY) canvas.style.background = `rgb(${PAPER})`; };
 
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return fallback();
@@ -30,37 +34,43 @@
   // ---------- generation settings ----------
   // Every value is live-tweakable in the panel (P toggles it). Values persist in
   // localStorage; "Copy" puts the current set on the clipboard as JSON.
-  // Defaults = the values tuned in the panel on 17 Dec.
+  // Defaults = the droplet values tuned in the panel (saved 23 Dec).
   const SCHEMA = [
-    ['Brush'],
-    ['brushPx',       'Brush size (px)',          39,     10,   250,  1],
-    ['trail',         'Trail (brush lags cursor)',0.8,    0,    0.98, 0.01],
-    ['wetPerPx',      'Water per px moved',       0.008,  0,    0.05, 0.001],
-    ['wetIdle',       'Water while resting',      0.004,  0,    0.03, 0.001],
-    ['wetMax',        'Water cap / frame',        0.5,    0.05, 1.5,  0.01],
-    ['load',          'Pigment load',             0.39,   0,    2,    0.01],
+    ['Droplets'],
+    ['dropPx',        'Drop size (px)',           80,     4,    120,  1],
+    ['dropSizeVar',   'Drop size variation',      0.38,    0,    1,    0.01],
+    ['dropSpacing',   'Px of travel per drop',    75,     5,    300,  1],
+    ['dropScatter',   'Scatter (px)',             0,     0,    120,  1],
+    ['dropDelay',     'Land delay (ms, trail)',   90,    0,    800,  10],
+    ['idleDrip',      'Drips / s while resting',  0.6,    0,    10,   0.1],
+    ['dropWater',     'Water per drop',           2.18,    0,    3,    0.01],
+    ['load',          'Pigment per drop',         0.6,    0,    3,    0.01],
     ['pressLoad',     'Press multiplier',         3,      1,    8,    0.1],
+    ['inherit',       'Follow cursor motion',     0.5,    0,    2,    0.01],
+    ['bloomPush',     'Bloom outward',            2,      0,    8,    0.05],
+    ['lobes',         'Petal unevenness',         0.8,    0,    2,    0.01],
+    ['petals',        'Petal count (approx)',     1.5,      1,    14,   0.5],
     ['hueDrift',      'Ochre ↔ magenta drift',    0.19,   0,    0.3,  0.005],
     ['magentaBias',   'Magenta bias',             0.55,   0,    1,    0.01],
     ['Water'],
-    ['drag',          'Brush drag',               0.41,   0,    1,    0.01],
+    ['canvasWet',     'Canvas wetness (sheet)',   0.12,    0,    1,    0.01],
     ['capillary',     'Rim pull (capillary)',     7,      0,    20,   0.1],
-    ['damping',       'Flow damping',             0.93,   0.8,  0.995,0.001],
+    ['damping',       'Flow damping',             0.841,   0.8,  0.995,0.001],
     ['spread',        'Water spread',             0.24,   0,    0.5,  0.01],
     ['evaporate',     'Drying (keep / frame)',    0.972,  0.97, 0.9995,0.0005],
-    ['evaporateConst','Drying (constant)',        0.0001, 0,    0.01, 0.0001],
+    ['evaporateConst','Drying (constant)',        0.0022, 0,    0.01, 0.0001],
     ['Pigment'],
-    ['bleed',         'Bleed while wet',          0.5,    0,    0.6,  0.01],
-    ['granulation',   'Granulation',              1,      0,    1.5,  0.01],
+    ['bleed',         'Bleed while wet',          0.6,    0,    0.6,  0.01],
+    ['granulation',   'Granulation',              0.57,      0,    1.5,  0.01],
     ['Always moving'],
     ['swirl',         'Swirl strength (px/frame)',1.81,   0,    3,    0.01],
     ['swirlScale',    'Swirl size (smaller = bigger eddies)', 2.4, 0.3, 10, 0.1],
     ['swirlSpeed',    'Swirl evolution',          0.525,  0,    0.6,  0.005],
     ['ambient',       'Ambient wetness',          0.34,   0,    1,    0.01],
-    ['fade',          'Fade (all)',               0.0002, 0,    0.01, 0.0001],
-    ['edgeFade',      'Fade at soft edges',       0.005,  0,    0.03, 0.0005],
+    ['fade',          'Fade (all)',               0.0023, 0,    0.01, 0.0001],
+    ['edgeFade',      'Fade at soft edges',       0.0115,  0,    0.03, 0.0005],
   ];
-  const STORE = 'thosewhopaintbreath.watercolor';
+  const STORE = 'thosewhopaintbreath.droplets';
   const DEFAULTS = Object.fromEntries(SCHEMA.filter(r => r.length > 1).map(r => [r[0], r[2]]));
   const T = { ...DEFAULTS, ...(() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })() };
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(T)); } catch {} };
@@ -94,21 +104,24 @@
   // cover-fit lookup, same as CSS background-size: cover
   uniform vec2 u_paperScale;
   float paperAt(sampler2D t, vec2 uv){ return texture(t, (uv - .5) * u_paperScale + .5).r; }
-  // brush footprint shared by the water and pigment passes
-  uniform vec2 u_m0, u_m1; uniform float u_radius;
-  float brush(vec2 uv, float fibre){
-    vec2 q = uv * vec2(u_aspect, 1.);
-    float d = segDist(q, u_m0 * vec2(u_aspect, 1.), u_m1 * vec2(u_aspect, 1.));
-    float r = u_radius * (.7 + .6 * fbm(q * 6. + u_time * .05));
-    return smoothstep(r, r * .35, d) * (.75 + .5 * fibre);
+  // drops landing this frame: a = (x, y in uv, radius / H, amount), b = (vx, vy px/frame, hue, seed)
+  #define MAXD 8
+  uniform vec4 u_dropA[MAXD], u_dropB[MAXD]; uniform int u_nDrops; uniform float u_lobes, u_petals;
+  float dropAt(vec2 uv, int i, out vec2 dir){
+    vec2 d = (uv - u_dropA[i].xy) * vec2(u_aspect, 1.);
+    float l = length(d); dir = d / (l + 1e-5);
+    float ang = atan(d.y, d.x);
+    float seed = u_dropB[i].w;
+    float wob = vnoise(vec2(ang / 6.2832 * u_petals + seed * 17., seed)) - .5;  // ragged, petal-ish rim
+    float r = u_dropA[i].z * (1. + .35 * wob);
+    return smoothstep(r, r * .3, l);
   }
   `;
 
   const WATER = COMMON + `
   uniform sampler2D u_water, u_paper;
-  uniform vec2 u_mvel;          // brush velocity (px / frame)
-  uniform float u_wet;
-  uniform float u_drag, u_cap, u_damp, u_spread, u_evap, u_evapC;
+  uniform float u_dropWater, u_inherit, u_bloomPush, u_canvasWet;
+  uniform float u_cap, u_damp, u_spread, u_evap, u_evapC;
   void main(){
     vec2 vel0 = texture(u_water, v_uv).gb + swirlAt(v_uv);
     vec4 c = texture(u_water, v_uv - vel0 * u_texel);           // carried by its own flow + the swirl
@@ -123,10 +136,18 @@
     w = mix(w, (wl + wr + wd + wu) * .25, u_spread * (.35 + .9 * tooth));
     vel += -vec2(wr - wl, wu - wd) * .5 * u_cap * (.5 + tooth);   // capillary: wet → dry
     vel *= u_damp;
-    float b = brush(v_uv, fibre);
-    w += b * u_wet;
-    vel += b * u_mvel * u_drag;
-    w = max(0., w * u_evap - u_evapC);
+    for (int i = 0; i < MAXD; i++){
+      if (i >= u_nDrops) break;
+      vec2 dir; float f = dropAt(v_uv, i, dir);
+      float amt = u_dropA[i].w;
+      float ang = atan(dir.y, dir.x);
+      float lobe = vnoise(vec2(ang / 6.2832 * u_petals + u_dropB[i].w * 31., 3.)) - .5;
+      w += f * amt * u_dropWater * (.75 + .5 * fibre);
+      // the drop's water rushes outward into the wet sheet, unevenly → petals
+      vel += dir * f * amt * u_bloomPush * max(0., 1. + u_lobes * lobe * 2.);
+      vel += u_dropB[i].xy * f * u_inherit;                        // carried along the cursor's path
+    }
+    w = max(u_canvasWet, w * u_evap - u_evapC);                   // the sheet itself stays damp
     vel *= smoothstep(0., .04, w);                                 // no flow on dry paper
     float l = length(vel); if (l > 3.) vel *= 3. / l;
     o = vec4(min(w, 2.), vel, 1.);
@@ -134,7 +155,7 @@
 
   const PIGMENT = COMMON + `
   uniform sampler2D u_pig, u_water, u_paper;
-  uniform float u_wet, u_load, u_bleed, u_drift, u_bias, u_fade, u_edgeFade;
+  uniform float u_load, u_bleed, u_fade, u_edgeFade;
   uniform vec3 u_magenta, u_ochre;   // densities relative to the paper
   void main(){
     vec4 wc = texture(u_water, v_uv);
@@ -150,23 +171,28 @@
     // fade on its own, fastest where the wash is thin (the soft edges)
     float thick = smoothstep(0., .8, max(p.r, max(p.g, p.b)));
     p.rgb *= 1. - (u_fade + u_edgeFade * (1. - thick));
-    // the brush lays pigment down with its water; hue drifts between ochre and magenta
-    float b = brush(v_uv, paperAt(u_paper, v_uv));
-    float hue = smoothstep(.35, .65, fbm(q * 1.2 + vec2(u_time * u_drift, -u_time * u_drift * .7)) + u_bias - .5);
-    p.rgb += mix(u_ochre, u_magenta, hue) * b * u_wet * u_load;
+    // each drop carries its own colour, somewhere between ochre and magenta
+    for (int i = 0; i < MAXD; i++){
+      if (i >= u_nDrops) break;
+      vec2 dir; float f = dropAt(v_uv, i, dir);
+      p.rgb += mix(u_ochre, u_magenta, u_dropB[i].z) * f * u_dropA[i].w * u_load;
+    }
     p.a = max(p.a, mob);
     o = p;
   }`;
 
   const DISPLAY = COMMON + `
-  uniform sampler2D u_pig, u_water, u_paper; uniform float u_gran; uniform vec3 u_paperColor;
+  uniform sampler2D u_pig, u_water, u_paper; uniform float u_gran, u_overlay; uniform vec3 u_paperColor;
   void main(){
     vec4 p = texture(u_pig, v_uv);
     float w = texture(u_water, v_uv).r;
     float fibre = clamp((paperAt(u_paper, v_uv) - .8) / .2, 0., 1.);
     float g = mix(1., .7 + .6 * (1. - fibre), u_gran * p.a);      // pigment settles in the paper's tooth
-    vec3 col = u_paperColor * exp(-p.rgb * g);
-    col *= 1. - .07 * smoothstep(0., .8, w);                       // wet paper reads slightly darker
+    vec3 col = exp(-p.rgb * g);                                    // light let through by the pigment
+    if (u_overlay < .5) {                                          // standalone: on its own paper
+      col *= u_paperColor;
+      col *= 1. - .07 * smoothstep(0., .8, w);                     // wet paper reads slightly darker
+    }                                                              // overlay: blank = white, multiplied onto the poster
     o = vec4(col, 1.);
   }`;
 
@@ -230,18 +256,32 @@
 
   // ---------- state ----------
   let W = 0, H = 0, water, pig, paper;
-  const pointer = { x: .5, y: .5, inside: false, down: false };
-  // the brush trails the cursor: it eases toward (pointer.x, pointer.y) each frame
-  const brushPos = { x: .5, y: .5, px: .5, py: .5 };
+  const pointer = { x: .5, y: .5, inside: false, down: false, travel: 0, vx: 0, vy: 0, last: 0 };
+  // drops waiting to land: { x, y (uv), r (frac of H), amount, vx, vy (px/frame), hue, seed, at (ms) }
+  let pending = [];
+  const MAXD = 8;
+  let lastDrip = 0;
+  function hueNow(t) {
+    const base = .5 + .5 * Math.sin(t / 1000 * T.hueDrift * 6) * Math.sin(t / 1000 * T.hueDrift * 2.3 + 1.7);
+    return Math.min(1, Math.max(0, base + (T.magentaBias - .5) * 1.6 + (Math.random() - .5) * .35));
+  }
+  function shed(x, y, t, big = 1) {
+    const ang = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * T.dropScatter;
+    const size = T.dropPx * (1 - T.dropSizeVar * .5 + Math.random() * T.dropSizeVar) * big;
+    pending.push({
+      x: x + Math.cos(ang) * rr / W, y: y + Math.sin(ang) * rr / H,
+      r: size / H, amount: (pointer.down ? T.pressLoad : 1) * (.7 + .6 * Math.random()) * Math.min(big, 2),
+      vx: pointer.vx, vy: pointer.vy, hue: hueNow(t), seed: Math.random(),
+      at: t + T.dropDelay * (.7 + .6 * Math.random()),
+    });
+    if (pending.length > 64) pending.splice(0, pending.length - 64);
+  }
 
   function common(prog, t) {
     const u = prog.u;
     gl.uniform2f(u.u_texel, 1 / W, 1 / H);
     gl.uniform1f(u.u_aspect, W / H);
     if (u.u_paperScale) gl.uniform2fv(u.u_paperScale, coverScale(paper.aspect, W / H));
-    if (u.u_m0) gl.uniform2f(u.u_m0, brushPos.px, brushPos.py);
-    if (u.u_m1) gl.uniform2f(u.u_m1, brushPos.x, brushPos.y);
-    if (u.u_radius) gl.uniform1f(u.u_radius, T.brushPx / H);
     if (u.u_time) gl.uniform1f(u.u_time, t / 1000);
     if (u.u_swirl) gl.uniform1f(u.u_swirl, T.swirl);
     if (u.u_swirlScale) gl.uniform1f(u.u_swirlScale, T.swirlScale);
@@ -251,6 +291,7 @@
 
   // Blank sheet: no water, no pigment.
   function reset() {
+    pending = [];
     const r = canvas.getBoundingClientRect();
     W = Math.max(2, Math.round(r.width)); H = Math.max(2, Math.round(r.height));
     canvas.width = W; canvas.height = H;
@@ -262,19 +303,30 @@
   const magenta = density(MAGENTA), ochre = density(OCHRE), paperColor = PAPER.map(v => v / 255);
 
   function frame(t) {
-    brushPos.px = brushPos.x; brushPos.py = brushPos.y;
-    const k = 1 - T.trail;
-    brushPos.x += (pointer.x - brushPos.x) * k; brushPos.y += (pointer.y - brushPos.y) * k;
-    const mx = (brushPos.x - brushPos.px) * W, my = (brushPos.y - brushPos.py) * H;
-    const wet = pointer.inside ? Math.min(T.wetMax, T.wetIdle + Math.hypot(mx, my) * T.wetPerPx) : 0;
+    // resting: an occasional drip
+    if (pointer.inside && T.idleDrip > 0 && t - pointer.last > 250 && t - lastDrip > 1000 / T.idleDrip) {
+      lastDrip = t; shed(pointer.x, pointer.y, t);
+    }
+    pointer.vx *= .85; pointer.vy *= .85;
+    // drops whose time has come land now (up to MAXD per frame)
+    const landing = [];
+    pending = pending.filter(d => (d.at <= t && landing.length < MAXD) ? (landing.push(d), false) : true);
+    const A = new Float32Array(MAXD * 4), B = new Float32Array(MAXD * 4);
+    landing.forEach((d, i) => { A.set([d.x, d.y, d.r, d.amount], i * 4); B.set([d.vx, d.vy, d.hue, d.seed], i * 4); });
+    const setDrops = prog => {
+      gl.uniform4fv(prog.u['u_dropA[0]'], A); gl.uniform4fv(prog.u['u_dropB[0]'], B);
+      gl.uniform1i(prog.u.u_nDrops, landing.length);
+      gl.uniform1f(prog.u.u_lobes, T.lobes); gl.uniform1f(prog.u.u_petals, T.petals);
+    };
     gl.viewport(0, 0, W, H);
 
     // water
     gl.useProgram(P.water.p); common(P.water, t);
     const u = P.water.u;
-    gl.uniform2f(u.u_mvel, mx, my);
-    gl.uniform1f(u.u_wet, wet);
-    gl.uniform1f(u.u_drag, T.drag); gl.uniform1f(u.u_cap, T.capillary); gl.uniform1f(u.u_damp, T.damping);
+    setDrops(P.water);
+    gl.uniform1f(u.u_dropWater, T.dropWater); gl.uniform1f(u.u_inherit, T.inherit);
+    gl.uniform1f(u.u_bloomPush, T.bloomPush); gl.uniform1f(u.u_canvasWet, T.canvasWet);
+    gl.uniform1f(u.u_cap, T.capillary); gl.uniform1f(u.u_damp, T.damping);
     gl.uniform1f(u.u_spread, T.spread); gl.uniform1f(u.u_evap, T.evaporate); gl.uniform1f(u.u_evapC, T.evaporateConst);
     bindTex(0, water.a.tex, u.u_water); bindTex(1, paper.tex, u.u_paper);
     gl.bindFramebuffer(gl.FRAMEBUFFER, water.b.fb); gl.drawArrays(gl.TRIANGLES, 0, 3); water.swap();
@@ -282,11 +334,9 @@
     // pigment
     gl.useProgram(P.pig.p); common(P.pig, t);
     const v = P.pig.u;
-    gl.uniform1f(v.u_wet, wet);
-    gl.uniform1f(v.u_load, T.load * (pointer.down ? T.pressLoad : 1));
+    setDrops(P.pig);
+    gl.uniform1f(v.u_load, T.load);
     gl.uniform1f(v.u_bleed, T.bleed);
-    gl.uniform1f(v.u_drift, T.hueDrift);
-    gl.uniform1f(v.u_bias, T.magentaBias);
     gl.uniform1f(v.u_fade, T.fade);
     gl.uniform1f(v.u_edgeFade, T.edgeFade);
     gl.uniform3fv(v.u_magenta, magenta); gl.uniform3fv(v.u_ochre, ochre);
@@ -297,6 +347,7 @@
     gl.useProgram(P.show.p); common(P.show, t);
     gl.uniform1f(P.show.u.u_gran, T.granulation);
     gl.uniform3fv(P.show.u.u_paperColor, paperColor);
+    gl.uniform1f(P.show.u.u_overlay, OVERLAY ? 1 : 0);
     bindTex(0, pig.a.tex, P.show.u.u_pig); bindTex(1, water.a.tex, P.show.u.u_water); bindTex(2, paper.tex, P.show.u.u_paper);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -308,19 +359,29 @@
     const r = canvas.getBoundingClientRect();
     return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height];
   }
-  const snapBrush = (x, y) => Object.assign(brushPos, { x, y, px: x, py: y });
   const inPanel = e => e.target instanceof Element && e.target.closest('.wc-panel');
   window.addEventListener('pointermove', e => {
     if (inPanel(e)) { pointer.inside = false; pointer.down = false; return; }
-    const [x, y] = toUV(e);
-    if (!pointer.inside) snapBrush(x, y);                     // no streak when entering
-    pointer.x = x; pointer.y = y; pointer.inside = true;
+    const [x, y] = toUV(e), t = performance.now();
+    if (pointer.inside) {
+      const dx = (x - pointer.x) * W, dy = (y - pointer.y) * H, dt = Math.max(1, t - pointer.last) / 16.7;
+      pointer.vx = pointer.vx * .5 + .5 * dx / dt; pointer.vy = pointer.vy * .5 + .5 * dy / dt;
+      pointer.travel += Math.hypot(dx, dy);
+      // shed drops along the path, interpolated so fast moves still leave a trail of them
+      const n = Math.min(12, Math.floor(pointer.travel / T.dropSpacing));
+      for (let i = 1; i <= n; i++) {
+        const k = i / n;
+        shed(pointer.x + (x - pointer.x) * k, pointer.y + (y - pointer.y) * k, t);
+      }
+      pointer.travel -= n * T.dropSpacing;
+    }
+    pointer.x = x; pointer.y = y; pointer.inside = true; pointer.last = t;
   });
   window.addEventListener('pointerdown', e => {
     if (inPanel(e)) return;
     const [x, y] = toUV(e);
-    if (!pointer.inside) snapBrush(x, y);
     pointer.x = x; pointer.y = y; pointer.inside = true; pointer.down = true;
+    shed(x, y, performance.now(), 1.8);                           // a press drops a big, loaded drop
   });
   window.addEventListener('pointerup', () => { pointer.down = false; });
   window.addEventListener('pointercancel', () => { pointer.down = false; pointer.inside = false; });
@@ -388,8 +449,9 @@
   button('Clear sheet', () => reset());
   panel.appendChild(actions);
   const hint = document.createElement('p'); hint.className = 'wc-hint';
-  hint.textContent = 'P hide/show · R or double-click clear · hold to load more pigment';
+  hint.textContent = 'P hide/show · R or double-click clear · click drops a big drop';
   panel.appendChild(hint);
+  if (canvas.dataset.panel === 'hidden') panel.hidden = true;   // the site starts clean; P opens it
   document.body.appendChild(panel);
 
   // ---------- start ----------
