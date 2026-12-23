@@ -71,9 +71,9 @@ html, body { height: 100%; background: var(--paper); }
 /* Petals photo, rotated 90° in the file, Lighten blend over everything below. */
 .layer--petals { mix-blend-mode: lighten; }
 
-/* the live watercolor on the site paints only pigment; multiply lets it tint the poster */
-.layer--petals[data-blend="multiply"] {
-  mix-blend-mode: multiply;
+/* the live watercolor on the site: neutral bloom values, soft-lit onto the poster */
+.layer--petals[data-blend="soft-light"] {
+  mix-blend-mode: soft-light;
 }
 
 /* Layout grid overlay — on top of every layer, toggle with G. */
