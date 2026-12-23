@@ -13202,7 +13202,9 @@ function rl(e, t = Qc) {
 	let r = {
 		...Ic,
 		...il(t.params, Ic)
-	}, a = {
+	};
+	e.dataset.grain !== void 0 && (r.grain = Number(e.dataset.grain) || 0);
+	let a = {
 		...zc,
 		...il(t.halftone, zc)
 	}, s = {

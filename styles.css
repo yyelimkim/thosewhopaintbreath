@@ -3,8 +3,8 @@
    word layout from Figma "Desktop - 1" (1440 × 786). */
 
 :root {
-  --ink: #2d2d2d;          /* sharp words */
-  --ink-blur: #6d6d6d;     /* blurred words */
+  --ink: #292929;          /* sharp words (Photoshop Blue v1 › layout4 copy) */
+  --ink-blur: #001337;     /* blurred words: navy, alpha boosted in #layer-blur */
   --paper: #fff;           /* frame fill */
   /* Desktop 1 is a 1440 × 786 frame, fitted inside the first screen (by width or height,
      whichever is tighter) so all the words show in the hero. One design px = --u. */
@@ -49,28 +49,24 @@ html, body { height: 100%; background: var(--paper); }
 .words--blur  { fill: var(--ink-blur); }
 .words--sharp { fill: var(--ink); }
 
-/* Tracing paper: image fill at 51% with Figma filters saturation −100, exposure +27,
-   contrast +27. Figma background blur 15.1 → CSS 7.55px on 502.7px type, rescaled
-   to the 320px desktop type ≈ 4.81 design px. The blur sits on the parent so the
-   fill's opacity doesn't fade the blur itself. */
-.layer--paper {
-  -webkit-backdrop-filter: blur(calc(var(--u) * 4.81));
-          backdrop-filter: blur(calc(var(--u) * 4.81));
-}
+/* Live background, colour-matched to the Photoshop background (see #bg-match). */
+.layer--flower { filter: url(#bg-match); }
+
+/* Paper texture (Photoshop Blue v1): Normal 50%, no blur. The cleaned texture re-toned to
+   the Photoshop layer's levels (p5 241 / median 247 / p95 252). */
 .layer--paper::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("assets/tracing-paper-clean.jpg") center / cover no-repeat;   /* dark fibres removed */
-  filter: grayscale(1) brightness(1.27) contrast(1.27);
-  opacity: 0.51;
+  background: url("assets/paper-blue.jpg") center / cover no-repeat;
+  opacity: 0.5;
 }
 
 /* Petals photo, rotated 90° in the file, Lighten blend over everything below. */
 .layer--petals { mix-blend-mode: lighten; }
 
 /* Petals photo (Figma 89:1715), Lighten. Unrotated landscape original, cover-fit. */
-.layer--photo { mix-blend-mode: lighten; object-position: 50% 50%; opacity: 0.8; }   /* lightens a little less than Figma's 100% */
+.layer--photo { mix-blend-mode: lighten; object-position: 50% 50%; }   /* Photoshop: Lighten 100% */
 
 /* the live watercolor on the site: neutral bloom values blended onto the poster */
 .layer--petals[data-blend="soft-light"] { mix-blend-mode: soft-light; }
