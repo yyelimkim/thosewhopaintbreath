@@ -26,7 +26,8 @@
 
   // data-blend="soft-light": no pigment colour; the bloom is drawn as a neutral value around
   // 50% grey and soft-lit onto the poster, so untouched areas show the poster unchanged
-  const OVERLAY = canvas.dataset.blend === 'soft-light';
+  // data-blend="lighten": the bloom is drawn light on black, so only the blooms lighten the poster
+  const OVERLAY = ['soft-light', 'lighten'].includes(canvas.dataset.blend) && canvas.dataset.blend;
   const fallback = () => { if (!OVERLAY) canvas.style.background = `rgb(${PAPER})`; };
 
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
@@ -53,8 +54,8 @@
     ['petals',        'Petal count (approx)',     1.5,      1,    14,   0.5],
     ['hueDrift',      'Ochre ↔ magenta drift',    0.19,   0,    0.3,  0.005],
     ['magentaBias',   'Magenta bias',             0.55,   0,    1,    0.01],
-    ['On the site (soft light)'],
-    ['tone',          'Bloom tone (− darken / + lighten)', -1, -1, 1,  0.05],
+    ['On the site'],
+    ['tone',          'Bloom tone (soft light: − dark / + light)', -1, -1, 1,  0.05],
     ['strength',      'Bloom strength',           3,    0,    5,    0.05],
     ['Water'],
     ['canvasWet',     'Canvas wetness (sheet)',   0.12,    0,    1,    0.01],
@@ -196,9 +197,12 @@
     if (u_overlay < .5) {                                          // standalone: pigment on its own paper
       col = u_paperColor * exp(-p.rgb * g);
       col *= 1. - .07 * smoothstep(0., .8, w);                     // wet paper reads slightly darker
-    } else {                                                       // site: no pigment, only the bloom's value,
-      float d = dot(p.rgb, vec3(1. / 3.)) * g * u_strength;        // soft-lit onto the poster (50% grey = no change)
-      col = vec3(.5 + u_tone * .5 * (1. - exp(-d)));
+    } else {                                                       // site: no pigment, only the bloom's value
+      float d = dot(p.rgb, vec3(1. / 3.)) * g * u_strength;
+      float v = 1. - exp(-d);
+      col = u_overlay > 1.5
+        ? vec3(v)                                                  // lighten: black = no change, bloom whitens
+        : vec3(.5 + u_tone * .5 * v);                              // soft light: 50% grey = no change
     }
     o = vec4(col, 1.);
   }`;
@@ -354,7 +358,7 @@
     gl.useProgram(P.show.p); common(P.show, t);
     gl.uniform1f(P.show.u.u_gran, T.granulation);
     gl.uniform3fv(P.show.u.u_paperColor, paperColor);
-    gl.uniform1f(P.show.u.u_overlay, OVERLAY ? 1 : 0);
+    gl.uniform1f(P.show.u.u_overlay, OVERLAY === 'lighten' ? 2 : OVERLAY ? 1 : 0);
     gl.uniform1f(P.show.u.u_tone, T.tone); gl.uniform1f(P.show.u.u_strength, T.strength);
     bindTex(0, pig.a.tex, P.show.u.u_pig); bindTex(1, water.a.tex, P.show.u.u_water); bindTex(2, paper.tex, P.show.u.u_paper);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.drawArrays(gl.TRIANGLES, 0, 3);
