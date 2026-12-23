@@ -144,8 +144,8 @@ html, body { height: 100%; background: var(--paper); }
   opacity: 0.8;
   pointer-events: none;
   /* mask canvas = the 1440×786 frame plus 200 units each side, scaled like the words (--u) */
-  -webkit-mask: url("assets/words-mask.svg?v=4") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
-          mask: url("assets/words-mask.svg?v=4") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
+  -webkit-mask: url("assets/words-mask.svg?v=5") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
+          mask: url("assets/words-mask.svg?v=5") top center / calc(var(--u) * 1840) calc(var(--u) * 786) no-repeat;
 }
 .layer--textbloom .layer--photo {
   mix-blend-mode: normal;
