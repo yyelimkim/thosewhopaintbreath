@@ -120,3 +120,13 @@ html, body { height: 100%; background: var(--paper); }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Photoshop vector layer: Normal 65%, covering the hero. */
+.layer--frost {
+  height: 100svh;
+  bottom: auto;
+  object-fit: cover;
+  object-position: 50% 40%;
+  opacity: 0.65;
+  pointer-events: none;
+}
